@@ -1,27 +1,21 @@
 class Solution {
 public:
-    int lengthOfLIS(vector<int>& a) {
-        // Approach 1 : brute force check every sub. and check if that is increasing or not  
-        // TC : O(2**N * N)
-
-        // Optimal Approach : Memoization DP 
-        // dp[i] = will store maximum sub. length ending at a[i] 
-        // TC : O(N**2) SC : O(N)
-
-        int n = a.size() ;
-        vector<int> dp(n , 1) ;
-
-        for ( int i = 1 ; i < n ; i++ ) {
-            for ( int j = 0 ; j < i ; j++ ) {
-                if ( a[i] > a[j] ) {
-                    dp[i] = max ( dp[i] , dp[j] + 1 ) ;
-                }
-            }
+    int solve(int i , int previdx , vector<int>& nums , vector<vector<int>>& dp) {
+        if ( i == nums.size() ) return 0 ;
+        if ( dp[i][previdx + 1] != -1 ) {
+            return dp[i][previdx + 1] ;
         }
-
-        int ans = 1 ;
-        for ( int x : dp ) ans = max ( ans , x ) ;
-        
-        return ans ;
+        int skip = solve(i + 1 , previdx , nums , dp) ;
+        int take = 0 ;
+        if ( previdx == -1 || nums[i] > nums[previdx] ) {
+            take = 1 + solve(i + 1 , i , nums , dp) ;
+        }
+        return dp[i][previdx + 1] = max(take , skip) ;
+    }
+    int lengthOfLIS(vector<int>& nums) {
+        // dp[i][previdx] => the maximum subs length we can obtain from index i , given that previously selected index is previdx  
+        int n = nums.size() ;
+        vector<vector<int>> dp(n , vector<int>(n + 1 , -1)) ;
+        return solve(0 , -1 , nums , dp) ;
     }
 };
